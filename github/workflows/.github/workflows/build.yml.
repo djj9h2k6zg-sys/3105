@@ -1,0 +1,25 @@
+name: Build Dylib
+on: [push]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compile Dylib
+        run: |
+          mkdir -p build
+          clang -arch arm64 \
+            -isysroot $(xcrun --sdk iphoneos --show-sdk-path) \
+            -mios-version-min=14.0 \
+            -framework Foundation \
+            -framework UIKit \
+            -dynamiclib TelegramGate.m \
+            -o build/TelegramGate.dylib
+
+      - name: Upload Dylib
+        uses: actions/upload-artifact@v4
+        with:
+          name: TelegramGate-dylib
+          path: build/TelegramGate.dylib
+          if-no-files-found: error
